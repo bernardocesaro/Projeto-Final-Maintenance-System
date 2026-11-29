@@ -1,10 +1,8 @@
-const {
-    express,
-} = require("express");
-
-const router = express.Router();
+const express = require("express");
+const router  = express.Router();
 
 const {
+    getMyUser,
     getAllUsers,
     getUserById,
     createUser,
@@ -12,12 +10,16 @@ const {
     deleteUser,
 } = require("../controllers/userController");
 
-router.get("/"      , getAllUsers);
-router.get("/:id"   , getUserById);
-router.post("/"     , createUser);
-router.put("/:id"   , updateUser);
-router.delete("/:id", deleteUser);
+const {
+    authenticate,
+    authorize,
+} = require("../middleware/authMiddleware");
 
-module.exports = {
-    router,
-};
+router.get("/me"    , authenticate, getMyUser);
+router.get("/"      , authenticate, authorize, getAllUsers);
+router.get("/:id"   , authenticate, authorize, getUserById);
+router.post("/"     , authenticate, authorize, createUser);
+router.put("/:id"   , authenticate, authorize, updateUser);
+router.delete("/:id", authenticate, authorize, deleteUser);
+
+module.exports = router;

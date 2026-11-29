@@ -1,114 +1,81 @@
 const {
-    prisma,
-} = require("../database/prisma");
+    serviceOrderModel,
+} = require("../models/serviceOrderModel");
+
+const {
+    equipmentModel,
+} = require("../models/equipmentModel");
+
+const {
+    technicianModel,
+} = require("../models/technicianModel");
+
+const {
+    errorHandlerServices,
+} = require("../middleware/errorHandlerServices");
+
+async function validateEquipment(equipmentId) {
+    if (equipmentId) {
+        const existingEquipment = await equipmentModel.getEquipmentById(equipmentId);
+        if (!existingEquipment) {
+            console.warn("Equipamento não encontrado!");
+            throw errorHandlerServices("Equipamento não encontrado!", 404);
+        }
+        if (existingEquipment.status === "Inactive") {
+            console.warn("Equipamento inativo!");
+            throw errorHandlerServices("Equipamento inativo!", 400);
+        }
+    }
+};
+
+async function validateTechnician(technicianId) {
+    if (technicianId) {
+        const existingTechnician = await technicianModel.getTechnicianById(technicianId);
+        if (!existingTechnician) {
+            console.warn("Técnico não encontrado!");
+            throw errorHandlerServices("Técnico não encontrado!", 404);
+        }
+        if (existingTechnician.status === "Inactive") {
+            console.warn("Técnico inativo!");
+            throw errorHandlerServices("Técnico inativo!", 400);
+        }
+    }
+};
 
 async function getAllServiceOrders() {
-    return await prisma.serviceOrder.findMany({
-        include: {
-            equipment: true,
-            technician: true,
-        },
-        orderBy: {
-            id: "desc",
-        },
-    });
+    return await serviceOrderModel.getAllServiceOrders();
 };
 
 async function getServiceOrderById(id) {
-    return await prisma.serviceOrder.findUnique({
-        include: {
-            equipment: true,
-            technician: true,
-        },
-        where: {
-            id: Number(id),
-        },
-    });
+    return await serviceOrderModel.getServiceOrderById(id);
 };
 
 async function createServiceOrder(data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const serviceOrder = await transaction.serviceOrder.create({
-            data: {
-                equipmentId: Number(data.equipmentId),
-                technicianId: Number(data.technicianId),
-                description: data.description,
-                priority: data.priority,
-                date: data.date ? new Date(data.date) : undefined,
-                status: data.status ?? "Opened",
-            },
-        });
+    await validateEquipment(data.equipmentId);
+    await validateTechnician(data.technicianId);
 
-        await transaction.logServiceOrder.create({
-            data: {
-                serviceOrderId: serviceOrder.id,
-                performedById: performedById,
-                action: "Insert",
-                message: `Ordem de Serviço ${serviceOrder.id} criada.`,
-            },
-        });
-
-        return serviceOrder;
-    });
+    return await serviceOrderModel.createServiceOrder(data, performedById);
 };
 
 async function updateServiceOrder(id, data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const serviceOrder = await transaction.serviceOrder.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                equipmentId: Number(data.equipmentId),
-                technicianId: Number(data.technicianId),
-                description: data.description,
-                priority: data.priority,
-                date: data.date ? new Date(data.date) : undefined,
-                status: data.status,
-            },
-        });
+    await validateEquipment(data.equipmentId);
+    await validateTechnician(data.technicianId);
 
-        await transaction.logServiceOrder.create({
-            data: {
-                serviceOrderId: serviceOrder.id,
-                performedById: performedById,
-                action: "Update",
-                message: `Ordem de Serviço ${serviceOrder.id} atualizada.`,
-            },
-        });
-
-        return serviceOrder;
-    });
+    return await serviceOrderModel.updateServiceOrder(id, data, performedById);
 };
 
 async function deleteServiceOrder(id, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const serviceOrder = await transaction.serviceOrder.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                status: "Canceled",
-            },
-        });
-
-        await transaction.logServiceOrder.create({
-            data: {
-                serviceOrderId: serviceOrder.id,
-                performedById: performedById,
-                action: "Delete",
-                message: `Ordem de Serviço ${serviceOrder.id} excluída.`,
-            },
-        });
-
-        return serviceOrder;
-    });
+    return await serviceOrderModel.deleteServiceOrder(id, performedById);
 };
 
-module.exports = {
+const serviceOrderService = {
     getAllServiceOrders,
     getServiceOrderById,
     createServiceOrder,
     updateServiceOrder,
     deleteServiceOrder,
+};
+
+module.exports = {
+    serviceOrderService,
 };

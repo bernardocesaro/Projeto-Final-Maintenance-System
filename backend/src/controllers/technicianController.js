@@ -2,20 +2,21 @@ const {
     technicianService,
 } = require("../services/technicianService");
 
+const {
+    errorHandlerControllers,
+} = require("../middleware/errorHandlerControllers");
+
 async function getAllTechnicians(req, res) {
     try {
         const technicians = await technicianService.getAllTechnicians();
         console.info("Sucesso ao buscar os técnicos!");
         console.table(technicians);
-        res.status(200).json({
+        return res.status(200).json({
             message: "Sucesso ao buscar os técnicos!",
             data: technicians,
         });
     } catch (error) {
-        console.error("Erro ao buscar os técnicos: ", error);
-        res.status(500).json({
-            message: "Erro ao buscar os técnicos!",
-        });
+        return errorHandlerControllers(res, error, "Erro ao buscar os técnicos!");
     }
 };
 
@@ -30,15 +31,12 @@ async function getTechnicianById(req, res) {
         }
         console.info("Sucesso ao buscar o técnico!");
         console.table(technician);
-        res.status(200).json({
+        return res.status(200).json({
             message: "Sucesso ao buscar o técnico!",
             data: technician,
         });
     } catch (error) {
-        console.error("Erro ao buscar o técnico: ", error);
-        res.status(500).json({
-            message: "Erro ao buscar o técnico!",
-        });
+        return errorHandlerControllers(res, error, "Erro ao buscar o técnico!");
     }
 };
 
@@ -46,15 +44,12 @@ async function createTechnician(req, res) {
     try {
         const technician = await technicianService.createTechnician(req.body, req.user?.id || null);
         console.info("Sucesso ao cadastrar o técnico: ", technician);
-        res.status(201).json({
+        return res.status(201).json({
             message: "Sucesso ao cadastrar o técnico!",
             data: technician,
         });
     } catch (error) {
-        console.error("Erro ao cadastrar o técnico: ", error);
-        res.status(500).json({
-            message: "Erro ao cadastrar o técnico!",
-        });
+        return errorHandlerControllers(res, error, "Erro ao cadastrar o técnico!");
     }
 };
 
@@ -62,15 +57,12 @@ async function updateTechnician(req, res) {
     try {
         const technician = await technicianService.updateTechnician(req.params.id, req.body, req.user?.id || null);
         console.info("Sucesso ao atualizar o técnico: ", technician);
-        res.status(200).json({
+        return res.status(200).json({
             message: "Sucesso ao atualizar o técnico!",
             data: technician,
         });
     } catch (error) {
-        console.error("Erro ao atualizar o técnico: ", error);
-        res.status(500).json({
-            message: "Erro ao atualizar o técnico!",
-        });
+        return errorHandlerControllers(res, error, "Erro ao atualizar o técnico!");
     }
 };
 
@@ -78,15 +70,12 @@ async function deleteTechnician(req, res) {
     try {
         const technician = await technicianService.deleteTechnician(req.params.id, req.user?.id || null);
         console.info("Sucesso ao excluir o técnico: ", technician);
-        res.status(200).json({
+        return res.status(200).json({
             message: "Sucesso ao excluir o técnico!",
             data: technician,
         });
     } catch (error) {
-        console.error("Erro ao excluir o técnico: ", error);
-        res.status(500).json({
-            message: "Erro ao excluir o técnico!",
-        });
+        return errorHandlerControllers(res, error, "Erro ao excluir o técnico!");
     }
 };
 

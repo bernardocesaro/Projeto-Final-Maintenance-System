@@ -1,8 +1,5 @@
-const {
-    express,
-} = require("express");
-
-const router = express.Router();
+const express = require("express");
+const router  = express.Router();
 
 const {
     getAllServiceOrders,
@@ -12,12 +9,15 @@ const {
     deleteServiceOrder,
 } = require("../controllers/serviceOrderController");
 
-router.get("/"      , getAllServiceOrders);
-router.get("/:id"   , getServiceOrderById);
-router.post("/"     , createServiceOrder);
-router.put("/:id"   , updateServiceOrder);
-router.delete("/:id", deleteServiceOrder);
+const {
+    authenticate,
+    authorize,
+} = require("../middleware/authMiddleware");
 
-module.exports = {
-    router,
-};
+router.get("/"      , authenticate, getAllServiceOrders);
+router.get("/:id"   , authenticate, getServiceOrderById);
+router.post("/"     , authenticate, authorize, createServiceOrder);
+router.put("/:id"   , authenticate, updateServiceOrder);
+router.delete("/:id", authenticate, authorize, deleteServiceOrder);
+
+module.exports = router;

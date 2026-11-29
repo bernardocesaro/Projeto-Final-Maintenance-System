@@ -1,104 +1,35 @@
 const {
-    prisma,
-} = require("../database/prisma");
+    technicianModel,
+} = require("../models/technicianModel");
 
 async function getAllTechnicians() {
-    return await prisma.technician.findMany({
-        orderBy: {
-            id: "desc",
-        },
-    });
+    return await technicianModel.getAllTechnicians();
 };
 
 async function getTechnicianById(id) {
-    return await prisma.technician.findUnique({
-        where: {
-            id: Number(id),
-        },
-    });
+    return await technicianModel.getTechnicianById(id);
 };
 
 async function createTechnician(data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const technician = await transaction.technician.create({
-            data: {
-                name: data.name,
-                cellphone: data.cellphone,
-                email: data.email,
-                specialty: data.specialty,
-                status: data.status ?? "Active",
-            },
-        });
-
-        await transaction.logTechnician.create({
-            data: {
-                technicianId: technician.id,
-                performedById: performedById,
-                action: "Insert",
-                message: `Técnico ${technician.name} criado.`,
-            },
-        });
-
-        return technician;
-    });
+    return await technicianModel.createTechnician(data, performedById);
 };
 
 async function updateTechnician(id, data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const technician = await transaction.technician.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                name: data.name,
-                cellphone: data.cellphone,
-                email: data.email,
-                specialty: data.specialty,
-                status: data.status,
-            },
-        });
-
-        await transaction.logTechnician.create({
-            data: {
-                technicianId: technician.id,
-                performedById: performedById,
-                action: "Update",
-                message: `Técnico ${technician.name} atualizado.`,
-            },
-        });
-
-        return technician;
-    });
+    return await technicianModel.updateTechnician(id, data, performedById);
 };
 
 async function deleteTechnician(id, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const technician = await transaction.technician.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                status: "Inactive",
-            },
-        });
-
-        await transaction.logTechnician.create({
-            data: {
-                technicianId: technician.id,
-                performedById: performedById,
-                action: "Delete",
-                message: `Técnico ${technician.name} excluído.`,
-            },
-        });
-
-        return technician;
-    });
+    return await technicianModel.deleteTechnician(id, performedById);
 };
 
-module.exports = {
+const technicianService = {
     getAllTechnicians,
     getTechnicianById,
     createTechnician,
     updateTechnician,
     deleteTechnician,
+};
+
+module.exports = {
+    technicianService,
 };

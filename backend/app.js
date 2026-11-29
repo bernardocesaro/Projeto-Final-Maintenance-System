@@ -1,19 +1,19 @@
 const express = require("express");
 const cors    = require("cors");
 
-const categoryRoutes     = require("./routes/categoryRoute");
-const localRoutes        = require("./routes/localRoute");
-const equipmentRoutes    = require("./routes/equipmentRoute");
-const technicianRoutes   = require("./routes/technicianRoute");
-const serviceOrderRoutes = require("./routes/serviceOrderRoute");
-const userRoutes         = require("./routes/userRoute");
+const categoryRoutes     = require("./src/routes/categoryRoute");
+const locationRoutes     = require("./src/routes/locationRoute");
+const equipmentRoutes    = require("./src/routes/equipmentRoute");
+const technicianRoutes   = require("./src/routes/technicianRoute");
+const serviceOrderRoutes = require("./src/routes/serviceOrderRoute");
+const userRoutes         = require("./src/routes/userRoute");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use("/health", (req, res) => {
+app.get("/api/health", (req, res) => {
     console.log("API está funcionando!");
     res.status(200).json({
         status: "OK",
@@ -22,12 +22,12 @@ app.use("/health", (req, res) => {
     });
 });
 
-app.use("/categories"    , categoryRoutes);
-app.use("/locals"        , localRoutes);
-app.use("/equipments"    , equipmentRoutes);
-app.use("/technicians"   , technicianRoutes);
-app.use("/service-orders", serviceOrderRoutes);
-app.use("/users"         , userRoutes);
+app.use("/api/categories"    , categoryRoutes);
+app.use("/api/locations"     , locationRoutes);
+app.use("/api/equipments"    , equipmentRoutes);
+app.use("/api/technicians"   , technicianRoutes);
+app.use("/api/service-orders", serviceOrderRoutes);
+app.use("/api/users"         , userRoutes);
 app.use((req, res) => {
     console.warn(`Rota não encontrada: ${req.method} ${req.originalUrl}`);
     res.status(404).json({
@@ -35,6 +35,4 @@ app.use((req, res) => {
     });
 });
 
-module.exports = {
-    app,
-};
+module.exports = app;

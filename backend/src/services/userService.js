@@ -1,105 +1,97 @@
 const {
-    prisma,
-} = require("../database/prisma");
+    userModel,
+} = require("../models/userModel");
+
+const firebaseAdminAuth = require("../config/firebaseAdmin");
+
+const {
+    errorHandlerServices,
+} = require("../middleware/errorHandlerServices");
+
+async function getMyUser(id) {
+    if (!id) {
+        console.warn("Id do usuário não fornecido!");
+        throw errorHandlerServices("Id do usuário não fornecido!", 400);
+    }
+    return await userModel.getMyUser(id);
+};
 
 async function getAllUsers() {
-    return await prisma.user.findMany({
-        orderBy: {
-            id: "desc",
-        },
-    });
+    return await userModel.getAllUsers();
 };
 
 async function getUserById(id) {
-    return await prisma.user.findUnique({
-        where: {
-            id: Number(id),
-        },
-    });
+    return await userModel.getUserById(id);
 };
 
 async function createUser(data, firebaseUid, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const user = await transaction.user.create({
-            data: {
-                firebaseUid: firebaseUid,
-                name: data.name,
-                email: data.email,
-                role: data.role,
-                status: data.status ?? "Active",
-                lastAccess: data.lastAccess ?? new Date(),
-            },
+    if (!data.name || !data.email || !data.password || !data.role) {
+        console.warn("Nome, e-mail, senha e perfil são obrigatórios!");
+        throw errorHandlerServices("Nome, e-mail, senha e perfil são obrigatórios!", 400);
+    }
+
+    let firebaseUser = null;
+    try {
+        firebaseUser = await firebaseAdminAuth.createUser({
+            email: data.email,
+            password: data.password,
+            displayName: data.name,
         });
 
-        await transaction.logUser.create({
-            data: {
-                userId: user.id,
-                performedById: performedById,
-                action: "Insert",
-                message: `Usuário ${user.name} criado.`,
-            },
-        });
+        return await userModel.createUser(data, firebaseUid.uid, performedById);
+    } catch (error) {
+        if (firebaseUser) {
+            await firebaseAdminAuth.deleteUser(firebaseUser.uid).catch((rollbackErr) => {
+                console.error("Erro ao reverter usuário no Firebase:", rollbackErr);
+            });
+        }
 
-        return user;
-    });
+        console.error("Erro ao cadastrar o usuário no firebase ou no sistema!");
+        throw error;
+    }
 };
 
 async function updateUser(id, data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const user = await transaction.user.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                name: data.name,
-                email: data.email,
-                role: data.role,
-                status: data.status,
-                lastAccess: data.lastAccess,
-            },
-        });
+    const existingUser = await userModel.getUserById(id);
+    if (!existingUser) {
+        console.warn("Usuário não encontrado!");
+        throw errorHandlerServices("Usuário não encontrado!", 404);
+    }
 
-        await transaction.logUser.create({
-            data: {
-                userId: user.id,
-                performedById: performedById,
-                action: "Update",
-                message: `Usuário ${user.name} atualizado.`,
-            },
-        });
+    const firebaseUserUpdate = {};
+    if (data.name     && data.name   !== existingUser.name    ) { firebaseUserUpdate.displayName = data.name                };
+    if (data.email    && data.email  !== existingUser.email   ) { firebaseUserUpdate.email       = data.email               };
+    if (data.password                                         ) { firebaseUserUpdate.password    = data.password            };
+    if (data.status   && data.status !== existingUser.status  ) { firebaseUserUpdate.disabled    = data.status !== "Active" };
 
-        return user;
-    });
+    if (Object.keys(firebaseUserUpdate).length > 0) {
+        await firebaseAdminAuth.updateUser(existingUser.firebaseUid, firebaseUserUpdate)
+    }
+
+    return await userModel.updateUser(id, data, performedById);
 };
 
 async function deleteUser(id, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const user = await transaction.user.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                status: "Inactive",
-            },
-        });
+    const existingUser = await userModel.getUserById(id);
+    if (!existingUser) {
+        console.warn("Usuário não encontrado!");
+        throw errorHandlerServices("Usuário não encontrado!", 404);
+    }
 
-        await transaction.logUser.create({
-            data: {
-                userId: user.id,
-                performedById: performedById,
-                action: "Delete",
-                message: `Usuário ${user.name} excluído.`,
-            },
-        });
-
-        return user;
-    });
+    await firebaseAdminAuth.updateUser(existingUser.firebaseUid, { disabled: true });
+    
+    return await userModel.deleteUser(id, performedById);
 };
 
-module.exports = {
+const userService = {
+    getMyUser,
     getAllUsers,
     getUserById,
     createUser,
     updateUser,
     deleteUser,
+};
+
+module.exports = {
+    userService,
 };

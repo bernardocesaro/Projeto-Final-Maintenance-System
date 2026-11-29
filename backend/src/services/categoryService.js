@@ -1,95 +1,35 @@
 const {
-    prisma,
-} = require("../database/prisma");
+    categoryModel,
+} = require("../models/categoryModel");
 
 async function getAllCategories() {
-    return await prisma.category.findMany({
-        orderBy: {
-            id: "desc",
-        },
-    });
+    return await categoryModel.getAllCategories();
 };
 
 async function getCategoryById(id) {
-    return await prisma.category.findUnique({
-        where: {
-            id: Number(id),
-        },
-    });
+    return await categoryModel.getCategoryById(id);
 };
 
 async function createCategory(data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const category = await transaction.category.create({
-            data: {
-                name: data.name,
-                description: data.description ?? null,
-            },
-        });
-
-        await transaction.logCategory.create({
-            data: {
-                categoryId: category.id,
-                performedById: performedById,
-                action: "Insert",
-                message: `Categoria ${category.name} criada.`,
-            },
-        });
-
-        return category;
-    });
+    return await categoryModel.createCategory(data, performedById);
 };
 
 async function updateCategory(id, data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const category = await transaction.category.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                name: data.name,
-                description: data.description,
-            },
-        });
-
-        await transaction.logCategory.create({
-            data: {
-                categoryId: category.id,
-                performedById: performedById,
-                action: "Update",
-                message: `Categoria ${category.name} atualizada.`,
-            },
-        });
-
-        return category;
-    });
+    return await categoryModel.updateCategory(id, data, performedById);
 };
 
 async function deleteCategory(id, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const category = await transaction.category.delete({
-            where: {
-                id: Number(id),
-            },
-        });
-
-        await transaction.logCategory.create({
-            data: {
-                categoryId: category.id,
-                performedById: performedById,
-                action: "Delete",
-                message: `Categoria ${category.name} excluída.`,
-            },
-        });
-
-        return category;
-    });
+    return await categoryModel.deleteCategory(id, performedById);
 };
 
-module.exports = {
+const categoryService = {
     getAllCategories,
     getCategoryById,
     createCategory,
     updateCategory,
     deleteCategory,
+};
+
+module.exports = {
+    categoryService,
 };

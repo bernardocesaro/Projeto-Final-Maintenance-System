@@ -1,116 +1,35 @@
 const {
-    prisma,
-} = require("../database/prisma");
+    equipmentModel,
+} = require("../models/equipmentModel");
 
 async function getAllEquipments() {
-    return await prisma.equipment.findMany({
-        include: { 
-            category: true,
-            local: true,
-        },
-        orderBy: {
-            id: "desc",
-        },
-    });
+    return await equipmentModel.getAllEquipments();
 };
 
 async function getEquipmentById(id) {
-    return await prisma.equipment.findUnique({
-        include: { 
-            category: true,
-            local: true,
-        },
-        where: {
-            id: Number(id),
-        },
-    });
+    return await equipmentModel.getEquipmentById(id);
 };
 
 async function createEquipment(data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const equipment = await transaction.equipment.create({
-            data: {
-                name: data.name,
-                patrimony: data.patrimony,
-                categoryId: Number(data.categoryId),
-                localId: Number(data.localId),
-                acquisitionDate: data.acquisitionDate ? new Date(data.acquisitionDate) : null,
-                status: data.status ?? "Active",
-                image: data.image ?? null,
-            },
-        });
-
-        await transaction.logEquipment.create({
-            data: {
-                equipmentId: equipment.id,
-                performedById: performedById,
-                action: "Insert",
-                message: `Equipamento ${equipment.name} criado.`,
-            },
-        });
-
-        return equipment;
-    });
+    return await equipmentModel.createEquipment(data, performedById);
 };
 
 async function updateEquipment(id, data, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const equipment = await transaction.equipment.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                name: data.name,
-                patrimony: data.patrimony,
-                categoryId: Number(data.categoryId),
-                localId: Number(data.localId),
-                acquisitionDate: data.acquisitionDate ? new Date(data.acquisitionDate) : null,
-                status: data.status,
-                image: data.image,
-            },
-        });
-
-        await transaction.logEquipment.create({
-            data: {
-                equipmentId: equipment.id,
-                performedById: performedById,
-                action: "Update",
-                message: `Equipamento ${equipment.name} atualizado.`,
-            },
-        });
-
-        return equipment;
-    });
+    return await equipmentModel.updateEquipment(id, data, performedById);
 };
 
 async function deleteEquipment(id, performedById = null) {
-    return await prisma.$transaction(async (transaction) => {
-        const equipment = await transaction.equipment.update({
-            where: {
-                id: Number(id),
-            },
-            data: {
-                status: "Inactive",
-            },
-        });
-
-        await transaction.logEquipment.create({
-            data: {
-                equipmentId: equipment.id,
-                performedById: performedById,
-                action: "Delete",
-                message: `Equipamento ${equipment.name} excluído.`,
-            },
-        });
-
-        return equipment;
-    });
+    return await equipmentModel.deleteEquipment(id, performedById);
 };
 
-module.exports = {
+const equipmentService = {
     getAllEquipments,
     getEquipmentById,
     createEquipment,
     updateEquipment,
     deleteEquipment,
+};
+
+module.exports = {
+    equipmentService,
 };

@@ -1,8 +1,5 @@
-const {
-    express,
-} = require("express");
-
-const router = express.Router();
+const express = require("express");
+const router  = express.Router();
 
 const {
     getAllCategories,
@@ -12,12 +9,15 @@ const {
     deleteCategory,
 } = require("../controllers/categoryController");
 
-router.get("/"      , getAllCategories);
-router.get("/:id"   , getCategoryById);
-router.post("/"     , createCategory);
-router.put("/:id"   , updateCategory);
-router.delete("/:id", deleteCategory);
+const {
+    authenticate,
+    authorize,
+} = require("../middleware/authMiddleware");
 
-module.exports = {
-    router,
-};
+router.get("/"      , authenticate, getAllCategories);
+router.get("/:id"   , authenticate, getCategoryById);
+router.post("/"     , authenticate, authorize, createCategory);
+router.put("/:id"   , authenticate, authorize, updateCategory);
+router.delete("/:id", authenticate, authorize, deleteCategory);
+
+module.exports = router;

@@ -1,8 +1,5 @@
-const {
-    express,
-} = require("express");
-
-const router = express.Router();
+const express = require("express");
+const router  = express.Router();
 
 const {
     getAllTechnicians,
@@ -12,12 +9,15 @@ const {
     deleteTechnician,
 } = require("../controllers/technicianController");
 
-router.get("/"      , getAllTechnicians);
-router.get("/:id"   , getTechnicianById);
-router.post("/"     , createTechnician);
-router.put("/:id"   , updateTechnician);
-router.delete("/:id", deleteTechnician);
+const {
+    authenticate,
+    authorize,
+} = require("../middleware/authMiddleware");
 
-module.exports = {
-    router,
-};
+router.get("/"      , authenticate, getAllTechnicians);
+router.get("/:id"   , authenticate, getTechnicianById);
+router.post("/"     , authenticate, authorize, createTechnician);
+router.put("/:id"   , authenticate, authorize, updateTechnician);
+router.delete("/:id", authenticate, authorize, deleteTechnician);
+
+module.exports = router;

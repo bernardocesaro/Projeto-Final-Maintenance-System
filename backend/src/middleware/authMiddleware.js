@@ -1,18 +1,13 @@
-const {
-    firebaseAdminAuth,
-} = require("../config/firebaseAdmin");
-
-const {
-    prisma
-} = require("../database/prisma");
+const firebaseAdminAuth = require("../config/firebaseAdmin");
+const prisma            = require("../database/prisma");
 
 async function authenticate(req, res, next) {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        console.warn("Token de autenticação inválido: ", authHeader);
+        console.warn("Token de autenticação inválido ou ausente!");
         return res.status(401).json({
-            error: "Token de autenticação inválido",
+            message: "Token de autenticação inválido",
         });
     }
 
@@ -30,14 +25,14 @@ async function authenticate(req, res, next) {
         if (!user) {
             console.warn("Usuário não encontrado: ", decodedToken.uid);
             return res.status(401).json({
-                error: "Usuário não encontrado",
+                message: "Usuário não encontrado",
             });
         }
 
         if (user.status !== "Active") {
             console.warn("Usuário inativo ou bloqueado: ", decodedToken.uid);
             return res.status(403).json({
-                error: "Conta inativa ou bloqueada.",
+                message: "Conta inativa ou bloqueada.",
             });
         }
 
@@ -51,11 +46,11 @@ async function authenticate(req, res, next) {
         });
 
         req.user = user;
-        next();
+        return next();
     } catch (error) {
         console.error("Erro na autenticação:", error);
         return res.status(401).json({
-            error: "Token de autenticação inválido ou expirado",
+            message: "Token de autenticação inválido ou expirado",
         });
     }
 };
@@ -64,7 +59,7 @@ function authorize(req, res, next) {
     if (!req.user || req.user.role !== "Admin") {
         console.warn("Acesso negado para o usuário: ", req.user ? req.user.id : "Desconhecido");
         return res.status(403).json({
-            error: "Acesso negado para o usuário",
+            message: "Acesso negado para o usuário",
         });
     }
     return next();
