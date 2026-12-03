@@ -1,23 +1,21 @@
 async function loadComponent(elementId, filePath) {
-    const element = document.getElementById(elementId);
+    const element = document.querySelector(elementId);
     if (!element) return;
 
     try {
         const res = await fetch(filePath);
         if (!res.ok) {
             console.error("Erro ao carregar o arquivo: ", filePath);
-            throw new Error(`Erro ao carregar ${filePath}`);
+            throw new Error(`Erro ao carregar o arquivo: ${filePath}`);
         }
 
         element.innerHTML = await res.text();
-        console.info("Sucesso ao carregar o arquivo: ", filePath);
+        console.info("Sucesso ao carregar o componente: ", filePath);
     } catch (error) {
-        console.error("Erro ao carregar o arquivo: ", error);
+        console.error("Erro ao carregar o componente: ", error);
     }
-}
+};
 
-document.addEventListener('DOMContentLoaded', () => {
-    loadComponent('footerPlaceholder', '../../pages/components/footerComponent.html');
-    loadComponent('menuPlaceholder', '../../pages/components/menuComponent.html');
-    loadComponent('searchPlaceholder', '../../pages/components/searchComponent.html');
-});
+export {
+    loadComponent,
+}

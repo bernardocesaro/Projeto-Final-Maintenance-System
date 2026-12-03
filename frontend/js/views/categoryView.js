@@ -1,24 +1,50 @@
 import {
+    onAuthStateChanged,
+} from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+
+import {
+    auth,
+} from "../firebase/firebase.js";
+
+import {
+    loadComponent,
+} from "../components/components.js";
+
+import {
     getAllCategories,
     getCategoryById,
-    createCategory,
-    updateCategory,
-    deleteCategory,
 } from "../services/categoryService.js";
 
 const DOM = {
-    elementCategoryTableHead: document.getElementById("#categoryTableHead"),
-    elementcategoryTableBody: document.getElementById("#categoryTableBody"),
+    categoryTableHead: document.querySelector("#categoryTableHead"),
+    categoryTableBody: document.querySelector("#categoryTableBody"),
 };
 
 const COLUMNS_TABLE_CATEGORY = [
     { name: "Nome" },
     { name: "Descrição" },
-    { name: "Ações" }
+    { name: "Ações" },
 ];
 
-function loadCategoryTableHead(elementTableHead, fields) {
-    elementTableHead.innerHTML = "";
+async function init() {
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.href = "../../index.html";
+            return
+        }
+    });
+
+    await loadComponent("#footerPlaceholder", "../components/footerComponent.html");
+    await loadComponent("#menuPlaceholder"  , "../components/menuComponent.html");
+    await loadComponent("#searchPlaceholder", "../components/searchComponent.html");
+
+    await renderCategoryTable(DOM, COLUMNS_TABLE_CATEGORY);
+}
+
+init();
+
+function loadCategoryTableHead(categoryTableHead, fields) {
+    categoryTableHead.innerHTML = "";
     const elementTableRow = document.createElement("tr");
 
     fields.forEach(field => {
@@ -26,30 +52,34 @@ function loadCategoryTableHead(elementTableHead, fields) {
         elementTableHead.textContent = field.name; 
         elementTableRow.appendChild(elementTableHead);
     });
-    elementTableHead.innerHTML = appendChild(elementTableRow);
+    categoryTableHead.appendChild(elementTableRow);
 };
 
-function renderCategoryTableBody(elementTableBody, categories) {
-    elementTableBody.innerHTML = "";
-    const elementTableRow = document.createElement("tr");
+function renderCategoryTableBody(categoryTableBody, categories) {
+    categoryTableBody.innerHTML = "";
 
     categories.forEach(category => {
-        const elementTableData = document.createElement("td");
-        elementTableBody.textContent = category.name; 
-        elementTableRow.appendChild(elementTableData);
+        const elementTableRow = document.createElement("tr");
+        
+        const fieldValues = [category.name, category.description, "Ações"];
+
+        fieldValues.forEach(fieldValue => {
+            const elementTableData = document.createElement("td");
+            elementTableData.textContent = fieldValue ?? "-"; 
+            elementTableRow.appendChild(elementTableData);
+        });
+
+        categoryTableBody.appendChild(elementTableRow);
     });
-    elementTableBody.innerHTML = appendChild(elementTableRow);
 };
 
-async function init() {
-    loadCategoryTableHead(DOM.elementCategoryTableHead, COLUMNS_TABLE_CATEGORY);
+async function renderCategoryTable({ categoryTableHead, categoryTableBody }, fields) {
+    loadCategoryTableHead(categoryTableHead, fields);
 
     try {
         const categories = await getAllCategories();
-        renderCategoryTableBody(DOM.elementcategoryTableBody, categories);
+        renderCategoryTableBody(categoryTableBody, categories);
     } catch (error) {
         console.error("Erro ao carregar as categorias: ", error);
     }
-}
-
-document.addEventListener('DOMContentLoaded', init);
+};

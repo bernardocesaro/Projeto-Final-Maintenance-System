@@ -52,10 +52,16 @@
                                                placeholder="Digite sua senha">
                                     </div>
 
-                                    <button class="btn btn-primary w-100"
+                                    <button id="btnSubmitFormLogin"
+                                            class="btn btn-primary w-100"
                                             type="submit">
                                         Entrar
                                     </button>
+
+                                    <p id="feedback"
+                                       role="status"
+                                       aria-live="polite">
+                                    </p>
                                 </form>
                             </div>
                         </div>
@@ -73,7 +79,7 @@
                 crossorigin="anonymous">
         </script>
         <script type="module"
-                src="./js/components/components.js">
+                src="./js/views/loginView.js">
         </script>
     </body>
 </html>

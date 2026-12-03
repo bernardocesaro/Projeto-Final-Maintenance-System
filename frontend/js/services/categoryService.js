@@ -1,23 +1,28 @@
-import { api } from "../api.js";
+import {
+    getRequest,
+    postRequest,
+    putRequest,
+    deleteRequest,
+} from "../api.js";
 
 async function getAllCategories() {
-    return await api.get('/category');
+    return await getRequest('/category');
 };
 
 async function getCategoryById(id) {
-    return await api.get(`/category/${id}`);
+    return await getRequest(`/category/${id}`);
 };
 
 async function createCategory(data) {
-    return await api.post("/category", data);
+    return await postRequest("/category", data);
 };
 
 async function updateCategory(id, data) {
-    return await api.put(`/category/${id}`, data);
+    return await putRequest(`/category/${id}`, data);
 };
 
 async function deleteCategory(id) {
-    return await api.delete(`/category/${id}`);
+    return await deleteRequest(`/category/${id}`);
 };
 
 export {
