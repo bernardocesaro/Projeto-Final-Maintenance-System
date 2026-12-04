@@ -12,7 +12,6 @@ import {
 
 import {
     getAllCategories,
-    getCategoryById,
 } from "../services/categoryService.js";
 
 const DOM = {
@@ -61,7 +60,9 @@ function renderCategoryTableBody(categoryTableBody, categories) {
     categories.forEach(category => {
         const elementTableRow = document.createElement("tr");
         
-        const fieldValues = [category.name, category.description, "Ações"];
+        const fieldValues = [category.name,
+                             category.description,
+                             "Ações"];
 
         fieldValues.forEach(fieldValue => {
             const elementTableData = document.createElement("td");

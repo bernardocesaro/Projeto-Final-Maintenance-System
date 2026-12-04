@@ -35,11 +35,11 @@ let isSubmitting = false;
 async function init() {
     onAuthStateChanged(auth, (user) => {
         if (user && !isSubmitting) {
-            window.location.href = "/pages/dashboard.html";
+            window.location.href = "../../pages/dashboard/dashboard.html";
         }
     });
 
-    await loadComponent("#footerPlaceholder", "/pages/components/footerComponent.html");
+    await loadComponent("#footerPlaceholder", "pages/components/footerComponent.html");
 }
 
 init();
@@ -62,7 +62,7 @@ DOM.formLogin.addEventListener("submit", async (event)=> {
     DOM.feedback.textContent = "Validando acesso...";
     try{
         await signInWithEmailAndPassword(auth, email, password);
-        window.location.href = "/pages/dashboard.html";
+        window.location.href = "../../pages/dashboard/dashboard.html";
     } catch (error){
         console.error("Falha no login", error.code);
         DOM.feedback.textContent = getAuthErrorMessage(error, "Não foi possível entrar! Verifique suas credenciais e tente novamente.");
