@@ -17,7 +17,7 @@ const DOM = {
     inputPasswordFormLogin: document.querySelector("#inputPasswordFormLogin"),
     btnSubmitFormLogin: document.querySelector('#btnSubmitFormLogin'),
     feedback: document.querySelector("#feedback"),
-}
+};
 
 const authErrorMessages = {
     "auth/invalid-credential": "E-mail ou senha incorretos!",
@@ -35,18 +35,23 @@ let isSubmitting = false;
 async function init() {
     onAuthStateChanged(auth, (user) => {
         if (user && !isSubmitting) {
-            window.location.href = "../../pages/dashboard/dashboard.html";
+            console.warn("Usuário autenticado! Redirecionando para a dashboard...");
+            window.location.href = "pages/dashboard/dashboard.html";
+            return;
         }
     });
 
-    await loadComponent("#footerPlaceholder", "pages/components/footerComponent.html");
-}
+    console.info("Carregando componentes do sistema...");
+    Promise.all([
+        loadComponent("#footerPlaceholder", "pages/components/footerComponent.html")
+    ]);
+};
 
 init();
 
 function getAuthErrorMessage(error, fallback) {
     return authErrorMessages[error.code] || fallback;
-}
+};
 
 DOM.formLogin.addEventListener("submit", async (event)=> {
     event.preventDefault();
@@ -59,11 +64,12 @@ DOM.formLogin.addEventListener("submit", async (event)=> {
         DOM.btnSubmitFormLogin.disabled = true;
     }
 
+    console.info("Validando acesso...");
     DOM.feedback.textContent = "Validando acesso...";
-    try{
+    try {
         await signInWithEmailAndPassword(auth, email, password);
-        window.location.href = "../../pages/dashboard/dashboard.html";
-    } catch (error){
+        window.location.href = "pages/dashboard/dashboard.html";
+    } catch (error) {
         console.error("Falha no login", error.code);
         DOM.feedback.textContent = getAuthErrorMessage(error, "Não foi possível entrar! Verifique suas credenciais e tente novamente.");
     } finally {

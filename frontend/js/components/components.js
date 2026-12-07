@@ -1,6 +1,13 @@
-async function loadComponent(elementId, filePath) {
+import {
+    configComponent,
+} from "./configComponent.js";
+
+async function loadComponent(elementId, filePath, data) {
     const element = document.querySelector(elementId);
-    if (!element) return;
+    if (!element) {
+        console.error("Elemento não encontrado!");
+        return;
+    }
 
     try {
         const res = await fetch(filePath);
@@ -14,8 +21,10 @@ async function loadComponent(elementId, filePath) {
     } catch (error) {
         console.error("Erro ao carregar o componente: ", error);
     }
+
+    configComponent(element, data);
 };
 
 export {
     loadComponent,
-}
+};

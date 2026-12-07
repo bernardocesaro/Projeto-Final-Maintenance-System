@@ -5,7 +5,7 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1.0">
         <title>
-            Consulta de Categorias - Sistema de Controle e Manutenção de Equipamentos
+            Cadastro de Categorias - Sistema de Controle e Manutenção de Equipamentos
         </title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
               rel="stylesheet"
@@ -21,44 +21,51 @@
                      class="col-md-3 col-lg-2 min-vh-100 bg-dark text-white">
                 </div>
 
-                <main class="col-md-9 col-lg-10 p-4">
-                </main>
+                <div class="col-md-9 col-lg-10 d-flex flex-column min-vh-100">
+                    <main class="flex-grow-1 p-4">
+                        <div class="card shadow-sm p-2">
+                            <div class="card-body">
+                                <form id="formCategory">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h4>
+                                            Cadastro de Categorias
+                                        </h4>
 
-                <div id="equipmentModal"
-                     class="modal fade"
-                     tabindex="-1"
-                     aria-hidden="false">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">
-                                    Novo Equipamento
-                                </h5>
+                                        <div class="d-flex gap-2">
+                                            <button id="btnCancelFormCategory"
+                                                    class="btn btn-outline-secondary"
+                                                    type="button">
+                                                Limpar
+                                            </button>
+                                            <button id="btnSubmitFormCategory"
+                                                    class="btn btn-primary"
+                                                    type="submit">
+                                                Salvar
+                                            </button>
+                                            <button id="btnDeleteFormCategory"
+                                                    class="btn btn-danger"
+                                                    type="button">
+                                                Excluir
+                                            </button>
+                                        </div>
+                                    </div>
 
-                                <button class="btn-close"
-                                        type="button"
-                                        data-bs-dismiss="modal">
-                                </button>
-                            </div>
+                                    <div id="feedback"
+                                         class="alert d-none"
+                                         role="alert">
+                                    </div>
 
-                            <div class="modal-body">
-                                <input id="equipmentName"
-                                       class="form-control"
-                                       type="text"
-                                       placeholder="Nome do Equipamento">
-                                <button id="btnSaveEquipment"
-                                        class="btn btn-success"
-                                        type="button">
-                                    Salvar
-                                </button>
+                                    <div id="formFieldsCategory">
+                                    </div>
+                                </form>
                             </div>
                         </div>
+                    </main>
+
+                    <div id="footerPlaceholder"
+                        class="w-100">
                     </div>
                 </div>
-            </div>
-
-            <div id="footerPlaceholder"
-                 class="w-100">
             </div>
         </div>
 
@@ -67,7 +74,7 @@
                 crossorigin="anonymous">
         </script>
         <script type="module"
-                src="../../js/components/components.js">
+                src="../../js/views/category/formCategoryView.js">
         </script>
     </body>
 </html>

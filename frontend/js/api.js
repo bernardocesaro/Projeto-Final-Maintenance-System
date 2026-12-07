@@ -7,7 +7,7 @@ class ApiError extends Error {
         super(message);
         this.status = status;
     }
-}
+};
 
 const defaultMessages = {
     400: "Dados inválidos. Verifique as informações e tente novamente.",
@@ -15,12 +15,13 @@ const defaultMessages = {
     403: "Você não tem permissão para realizar esta ação.",
     404: "Recurso não encontrado.",
     409: "Já existe um registro com estes dados.",
-    500: "Erro interno do servidor. Tente novamente mais tarde."
+    500: "Erro interno do servidor. Tente novamente mais tarde.",
 };
 
 const API_BASE_URL = "https://projeto-final-maintenance-system.onrender.com";
 
 async function createRequest(endpoint, method, data) {
+    await auth.authStateReady();
     const currentUser = auth.currentUser;
     if (!currentUser) {
         throw new ApiError(401, defaultMessages[401]);
@@ -54,7 +55,7 @@ async function createRequest(endpoint, method, data) {
 
         throw new ApiError(
             response.status,
-            serverMessage || defaultMessages[response.status] || defaultMessages[500]
+            serverMessage || defaultMessages[response.status] || defaultMessages[500],
         );
     }
 

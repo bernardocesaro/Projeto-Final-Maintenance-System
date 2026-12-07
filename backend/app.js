@@ -22,12 +22,12 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-app.use("/api/categories"    , categoryRoutes);
-app.use("/api/locations"     , locationRoutes);
-app.use("/api/equipments"    , equipmentRoutes);
-app.use("/api/technicians"   , technicianRoutes);
-app.use("/api/service-orders", serviceOrderRoutes);
-app.use("/api/users"         , userRoutes);
+app.use("/api/category"     , categoryRoutes);
+app.use("/api/location"     , locationRoutes);
+app.use("/api/equipment"    , equipmentRoutes);
+app.use("/api/technician"   , technicianRoutes);
+app.use("/api/service-order", serviceOrderRoutes);
+app.use("/api/user"         , userRoutes);
 app.use((req, res) => {
     console.warn(`Rota não encontrada: ${req.method} ${req.originalUrl}`);
     res.status(404).json({

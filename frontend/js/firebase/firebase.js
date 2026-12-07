@@ -12,7 +12,7 @@ const firebaseConfig = {
     projectId: "proj-final-maintenance-system",
     storageBucket: "proj-final-maintenance-system.firebasestorage.app",
     messagingSenderId: "418949878219",
-    appId: "1:418949878219:web:50322712b01b6b1c21e64e"
+    appId: "1:418949878219:web:50322712b01b6b1c21e64e",
 };
 
 // Initialize Firebase

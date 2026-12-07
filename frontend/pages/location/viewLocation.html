@@ -5,7 +5,7 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1.0">
         <title>
-            Consulta de Categorias - Sistema de Controle e Manutenção de Equipamentos
+            Consulta de Locais - Sistema de Controle e Manutenção de Equipamentos
         </title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
               rel="stylesheet"
@@ -26,63 +26,26 @@
                         <div id="searchPlaceholder">
                         </div>
 
-                        <div class="row">
-                            <table class="table table-striped table-hover align-middle">
-                                <thead>
-                                    <tr>
-                                        <th>
-                                            Equipamento
-                                        </th>
-                                        <th>
-                                            Local
-                                        </th>
-                                        <th>
-                                            Status
-                                        </th>
-                                        <th>
-                                            Ações
-                                        </th>
-                                    </tr>
-                                </thead>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                            </div>
 
-                                <tbody id="equipmentsTable">
-                                    <tr>
-                                        <td>
-                                            Empacotadora
-                                        </td>
-                                        <td>
-                                            Setor Peru A1
-                                        </td>
-                                        <td>
-                                            Ativos
-                                        </td>
-                                        <td>
-                                            Nenhuma Ação Disponível
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            Empacotadora Bandeja
-                                        </td>
-                                        <td>
-                                            Setor Peru A1
-                                        </td>
-                                        <td>
-                                            Manutenção
-                                        </td>
-                                        <td>
-                                            Nenhuma Ação Disponível
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <div class="col-md-4">
+                                <button id="btnNewLocation"
+                                        class="btn btn-primary w-100">
+                                    Novo Local
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="row">
-                            <button id="btnNewEquipment"
-                                    class="btn btn-primary">
-                                Novo Equipamento
-                            </button>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle">
+                                <thead id="locationTableHead">
+                                </thead>
+
+                                <tbody id="locationTableBody">
+                                </tbody>
+                            </table>
                         </div>
                     </main>
 
