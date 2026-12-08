@@ -37,7 +37,7 @@ async function createLocation(data, performedById = null) {
                 locationId: location.id,
                 performedById: performedById,
                 action: "Insert",
-                message: `Location ${location.name} criado.`,
+                message: `Local ${location.name} criado.`,
             },
         });
 
@@ -69,7 +69,7 @@ async function updateLocation(id, data, performedById = null) {
                 locationId: location.id,
                 performedById: performedById,
                 action: "Update",
-                message: `Location ${location.name} atualizado.`,
+                message: `Local ${location.name} atualizado.`,
             },
         });
 
@@ -90,7 +90,7 @@ async function deleteLocation(id, performedById = null) {
                 locationId: location.id,
                 performedById: performedById,
                 action: "Delete",
-                message: `Location ${location.name} excluído.`,
+                message: `Local ${location.name} excluído.`,
             },
         });
 

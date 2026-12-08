@@ -5,5 +5,5 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
     console.log(`Servidor iniciado na porta ${PORT}`);
-    //console.log(`Health check disponível em: http://localhost:${PORT}/api/health`);
+    console.log("Health check disponível em: /api/health");
 });
