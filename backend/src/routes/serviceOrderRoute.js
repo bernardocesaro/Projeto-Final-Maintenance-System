@@ -2,22 +2,17 @@ const express = require("express");
 const router  = express.Router();
 
 const {
-    getAllServiceOrders,
-    getServiceOrderById,
-    createServiceOrder,
-    updateServiceOrder,
-    deleteServiceOrder,
+    serviceOrderController,
 } = require("../controllers/serviceOrderController");
 
 const {
-    authenticate,
-    authorize,
+    authMiddleware,
 } = require("../middleware/authMiddleware");
 
-router.get("/"      , authenticate, getAllServiceOrders);
-router.get("/:id"   , authenticate, getServiceOrderById);
-router.post("/"     , authenticate, authorize, createServiceOrder);
-router.put("/:id"   , authenticate, updateServiceOrder);
-router.delete("/:id", authenticate, authorize, deleteServiceOrder);
+router.get("/"      , authMiddleware.authenticate,                           serviceOrderController.getAllServiceOrders);
+router.get("/:id"   , authMiddleware.authenticate,                           serviceOrderController.getServiceOrderById);
+router.post("/"     , authMiddleware.authenticate, authMiddleware.authorize, serviceOrderController.createServiceOrder);
+router.put("/:id"   , authMiddleware.authenticate,                           serviceOrderController.updateServiceOrder);
+router.delete("/:id", authMiddleware.authenticate, authMiddleware.authorize, serviceOrderController.deleteServiceOrder);
 
 module.exports = router;

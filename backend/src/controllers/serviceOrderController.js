@@ -1,6 +1,6 @@
 const {
     serviceOrderService,
- } = require("../services/serviceOrderService");
+} = require("../services/serviceOrderService");
 
 const {
     errorHandlerControllers,
@@ -29,6 +29,7 @@ async function getServiceOrderById(req, res) {
                 message: "Nenhuma ordem de serviço encontrada!",
             });
         }
+
         console.info("Sucesso ao buscar a ordem de serviço!");
         console.table(serviceOrder);
         return res.status(200).json({
@@ -79,10 +80,14 @@ async function deleteServiceOrder(req, res) {
     }
 };
 
-module.exports = {
+const serviceOrderController = {
     getAllServiceOrders,
     getServiceOrderById,
     createServiceOrder,
     updateServiceOrder,
     deleteServiceOrder,
+};
+
+module.exports = {
+    serviceOrderController,
 };

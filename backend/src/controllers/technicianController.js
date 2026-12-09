@@ -29,6 +29,7 @@ async function getTechnicianById(req, res) {
                 message: "Nenhum técnico encontrado!",
             });
         }
+
         console.info("Sucesso ao buscar o técnico!");
         console.table(technician);
         return res.status(200).json({
@@ -79,10 +80,14 @@ async function deleteTechnician(req, res) {
     }
 };
 
-module.exports = {
+const technicianController = {
     getAllTechnicians,
     getTechnicianById,
     createTechnician,
     updateTechnician,
     deleteTechnician,
+};
+
+module.exports = {
+    technicianController,
 };

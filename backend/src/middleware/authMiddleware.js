@@ -7,7 +7,7 @@ async function authenticate(req, res, next) {
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
         console.warn("Token de autenticação inválido ou ausente!");
         return res.status(401).json({
-            message: "Token de autenticação inválido",
+            message: "Token de autenticação inválido ou ausente!",
         });
     }
 
@@ -25,14 +25,14 @@ async function authenticate(req, res, next) {
         if (!user) {
             console.warn("Usuário não encontrado: ", decodedToken.uid);
             return res.status(401).json({
-                message: "Usuário não encontrado",
+                message: "Usuário não encontrado!",
             });
         }
 
         if (user.status !== "Active") {
             console.warn("Usuário inativo ou bloqueado: ", decodedToken.uid);
             return res.status(403).json({
-                message: "Conta inativa ou bloqueada.",
+                message: "Usuário inativo ou bloqueado!",
             });
         }
 
@@ -43,6 +43,8 @@ async function authenticate(req, res, next) {
             data: {
                 lastAccess: new Date(),
             },
+        }).catch((error) => {
+            console.warn("Erro ao atualizar a data do último acesso:", error);
         });
 
         req.user = user;
@@ -50,7 +52,7 @@ async function authenticate(req, res, next) {
     } catch (error) {
         console.error("Erro na autenticação:", error);
         return res.status(401).json({
-            message: "Token de autenticação inválido ou expirado",
+            message: "Token de autenticação inválido ou expirado!",
         });
     }
 };
@@ -59,13 +61,17 @@ function authorize(req, res, next) {
     if (!req.user || req.user.role !== "Admin") {
         console.warn("Acesso negado para o usuário: ", req.user ? req.user.id : "Desconhecido");
         return res.status(403).json({
-            message: "Acesso negado para o usuário",
+            message: "Acesso negado para o usuário!",
         });
     }
     return next();
 };
 
-module.exports = {
+const authMiddleware = {
     authenticate,
     authorize,
+}
+
+module.exports = {
+    authMiddleware,
 };

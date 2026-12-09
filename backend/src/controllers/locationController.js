@@ -1,6 +1,6 @@
 const {
     locationService,
- } = require("../services/locationService");
+} = require("../services/locationService");
 
 const {
     errorHandlerControllers,
@@ -29,6 +29,7 @@ async function getLocationById(req, res) {
                 message: "Nenhum local encontrado!",
             });
         }
+
         console.info("Sucesso ao buscar o local!");
         console.table(location);
         return res.status(200).json({
@@ -79,10 +80,14 @@ async function deleteLocation(req, res) {
     }
 };
 
-module.exports = {
+const locationController = {
     getAllLocations,
     getLocationById,
     createLocation,
     updateLocation,
     deleteLocation,
+};
+
+module.exports = {
+    locationController,
 };

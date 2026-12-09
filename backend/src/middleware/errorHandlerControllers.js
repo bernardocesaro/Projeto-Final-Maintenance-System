@@ -22,6 +22,11 @@ function errorHandlerControllers (res, error, message) {
             message: "Registro não encontrado!",
         });
     }
+    if (error.name === "PrismaClientValidationError") {
+        return res.status(400).json({
+            message: "Dados ou parâmetros inválidos na requisição!",
+        });
+    }
 
     if (error.code === "auth/user-not-found") {
         return res.status(404).json({

@@ -2,24 +2,18 @@ const express = require("express");
 const router  = express.Router();
 
 const {
-    getMyUser,
-    getAllUsers,
-    getUserById,
-    createUser,
-    updateUser,
-    deleteUser,
+    userController,
 } = require("../controllers/userController");
 
 const {
-    authenticate,
-    authorize,
+    authMiddleware,
 } = require("../middleware/authMiddleware");
 
-router.get("/me"    , authenticate, getMyUser);
-router.get("/"      , authenticate, authorize, getAllUsers);
-router.get("/:id"   , authenticate, authorize, getUserById);
-router.post("/"     , authenticate, authorize, createUser);
-router.put("/:id"   , authenticate, authorize, updateUser);
-router.delete("/:id", authenticate, authorize, deleteUser);
+router.get("/me"    , authMiddleware.authenticate,                           userController.getMyUser);
+router.get("/"      , authMiddleware.authenticate, authMiddleware.authorize, userController.getAllUsers);
+router.get("/:id"   , authMiddleware.authenticate, authMiddleware.authorize, userController.getUserById);
+router.post("/"     , authMiddleware.authenticate, authMiddleware.authorize, userController.createUser);
+router.put("/:id"   , authMiddleware.authenticate, authMiddleware.authorize, userController.updateUser);
+router.delete("/:id", authMiddleware.authenticate, authMiddleware.authorize, userController.deleteUser);
 
 module.exports = router;

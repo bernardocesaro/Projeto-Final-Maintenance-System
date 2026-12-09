@@ -1,6 +1,6 @@
 const {
     equipmentService,
- } = require("../services/equipmentService");
+} = require("../services/equipmentService");
 
 const {
     errorHandlerControllers,
@@ -29,6 +29,7 @@ async function getEquipmentById(req, res) {
                 message: "Nenhum equipamento encontrado!",
             });
         }
+
         console.info("Sucesso ao buscar o equipamento!");
         console.table(equipment);
         return res.status(200).json({
@@ -79,10 +80,14 @@ async function deleteEquipment(req, res) {
     }
 }
 
-module.exports = {
+const equipmentController = {
     getAllEquipments,
     getEquipmentById,
     createEquipment,
     updateEquipment,
     deleteEquipment,
+};
+
+module.exports = {
+    equipmentController,
 };

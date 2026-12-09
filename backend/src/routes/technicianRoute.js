@@ -2,22 +2,17 @@ const express = require("express");
 const router  = express.Router();
 
 const {
-    getAllTechnicians,
-    getTechnicianById,
-    createTechnician,
-    updateTechnician,
-    deleteTechnician,
+    technicianController,
 } = require("../controllers/technicianController");
 
 const {
-    authenticate,
-    authorize,
+    authMiddleware,
 } = require("../middleware/authMiddleware");
 
-router.get("/"      , authenticate, getAllTechnicians);
-router.get("/:id"   , authenticate, getTechnicianById);
-router.post("/"     , authenticate, authorize, createTechnician);
-router.put("/:id"   , authenticate, authorize, updateTechnician);
-router.delete("/:id", authenticate, authorize, deleteTechnician);
+router.get("/"      , authMiddleware.authenticate,                           technicianController.getAllTechnicians);
+router.get("/:id"   , authMiddleware.authenticate,                           technicianController.getTechnicianById);
+router.post("/"     , authMiddleware.authenticate, authMiddleware.authorize, technicianController.createTechnician);
+router.put("/:id"   , authMiddleware.authenticate, authMiddleware.authorize, technicianController.updateTechnician);
+router.delete("/:id", authMiddleware.authenticate, authMiddleware.authorize, technicianController.deleteTechnician);
 
 module.exports = router;

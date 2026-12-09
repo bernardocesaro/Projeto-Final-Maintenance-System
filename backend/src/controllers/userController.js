@@ -9,6 +9,13 @@ const {
 async function getMyUser(req, res) {
     try {
         const user = await userService.getMyUser(req.user?.id || null);
+        if (!user) {
+            console.warn("Nenhum usuário encontrado: ", req.user?.id);
+            return res.status(404).json({
+                message: "Nenhum usuário encontrado!",
+            });
+        }
+
         console.info("Sucesso ao buscar o usuário!");
         console.table(user);
         return res.status(200).json({
@@ -43,6 +50,7 @@ async function getUserById(req, res) {
                 message: "Nenhum usuário encontrado!",
             });
         }
+
         console.info("Sucesso ao buscar o usuário!");
         console.table(user);
         return res.status(200).json({
@@ -93,11 +101,15 @@ async function deleteUser(req, res) {
     }
 };
 
-module.exports = {
+const userController = {
     getMyUser,
     getAllUsers,
     getUserById,
     createUser,
     updateUser,
     deleteUser,
+};
+
+module.exports = {
+    userController,
 };

@@ -2,22 +2,17 @@ const express = require("express");
 const router  = express.Router();
 
 const {
-    getAllLocations,
-    getLocationById,
-    createLocation,
-    updateLocation,
-    deleteLocation,
+    locationController,
 } = require("../controllers/locationController");
 
 const {
-    authenticate,
-    authorize,
+    authMiddleware,
 } = require("../middleware/authMiddleware");
 
-router.get("/"      , authenticate, getAllLocations);
-router.get("/:id"   , authenticate, getLocationById);
-router.post("/"     , authenticate, authorize, createLocation);
-router.put("/:id"   , authenticate, authorize, updateLocation);
-router.delete("/:id", authenticate, authorize, deleteLocation);
+router.get("/"      , authMiddleware.authenticate,                           locationController.getAllLocations);
+router.get("/:id"   , authMiddleware.authenticate,                           locationController.getLocationById);
+router.post("/"     , authMiddleware.authenticate, authMiddleware.authorize, locationController.createLocation);
+router.put("/:id"   , authMiddleware.authenticate, authMiddleware.authorize, locationController.updateLocation);
+router.delete("/:id", authMiddleware.authenticate, authMiddleware.authorize, locationController.deleteLocation);
 
 module.exports = router;

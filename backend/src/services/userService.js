@@ -13,6 +13,7 @@ async function getMyUser(id) {
         console.warn("Id do usuário não fornecido!");
         throw errorHandlerServices("Id do usuário não fornecido!", 400);
     }
+
     return await userModel.getMyUser(id);
 };
 
@@ -24,7 +25,7 @@ async function getUserById(id) {
     return await userModel.getUserById(id);
 };
 
-async function createUser(data, firebaseUid, performedById = null) {
+async function createUser(data, performedById = null) {
     if (!data.name || !data.email || !data.password || !data.role) {
         console.warn("Nome, e-mail, senha e perfil são obrigatórios!");
         throw errorHandlerServices("Nome, e-mail, senha e perfil são obrigatórios!", 400);
@@ -38,7 +39,7 @@ async function createUser(data, firebaseUid, performedById = null) {
             displayName: data.name,
         });
 
-        return await userModel.createUser(data, firebaseUid.uid, performedById);
+        return await userModel.createUser(data, firebaseUser.uid, performedById);
     } catch (error) {
         if (firebaseUser) {
             await firebaseAdminAuth.deleteUser(firebaseUser.uid).catch((rollbackErr) => {

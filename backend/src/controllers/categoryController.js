@@ -29,6 +29,7 @@ async function getCategoryById(req, res) {
                 message: "Nenhuma categoria encontrada!",
             });
         }
+
         console.info("Sucesso ao buscar a categoria!");
         console.table(category);
         return res.status(200).json({
@@ -79,10 +80,14 @@ async function deleteCategory(req, res) {
     }
 };
 
-module.exports = {
+const categoryController = {
     getAllCategories,
     getCategoryById,
     createCategory,
     updateCategory,
     deleteCategory,
+};
+
+module.exports = {
+    categoryController,
 };
