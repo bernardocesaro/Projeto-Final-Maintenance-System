@@ -1,5 +1,6 @@
 import {
     onAuthStateChanged,
+    signOut,
 } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
 
 import {
@@ -15,8 +16,11 @@ import {
 } from "../../components/viewRendererComponent.js";
 
 import {
-    deleteCategory,
-    getAllCategories,
+    requestMethodsUser,
+} from "../../services/userService.js";
+
+import {
+    requestMethodsCategory,
 } from "../../services/categoryService.js";
 
 const DOM = {
@@ -35,27 +39,6 @@ const COLUMNS_TABLE_CATEGORY = [
     },
 ];
 
-async function init() {
-    onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            console.warn("Usuário não autenticado! Redirecionando para a página de login...");
-            window.location.href = "../../../index.html";
-            return;
-        }
-    });
-
-    console.info("Carregando componentes do sistema...");
-    Promise.all([
-        loadComponent("#menuPlaceholder"  , "../components/menuComponent.html"  , { page: "category", userRole: auth.currentUser?.role }),
-        loadComponent("#searchPlaceholder", "../components/searchComponent.html", { page: "category" }),
-        loadComponent("#footerPlaceholder", "../components/footerComponent.html"),
-    ]).then(async () => {
-        await renderCategoryTable(DOM, COLUMNS_TABLE_CATEGORY);
-    });
-};
-
-init();
-
 async function renderCategoryTable({ categoryTableHead, categoryTableBody }, fields) {
     console.info("Carregando tabela de categorias...");
     await renderTable(
@@ -64,9 +47,41 @@ async function renderCategoryTable({ categoryTableHead, categoryTableBody }, fie
         fields,
         {
             formUrl: "formCategory",
-            reqFunctionGetAll: getAllCategories,
-            reqFunctionDelete: deleteCategory,
+            reqFunctionGetAll: requestMethodsCategory.getAllCategories,
+            reqFunctionDelete: requestMethodsCategory.deleteCategory,
         }
     );
     console.info("Tabela de categorias carregada!");
 };
+
+async function init() {
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            console.warn("Usuário não autenticado! Redirecionando para a página de login...");
+            window.location.href = "../../../index.html";
+            return;
+        }
+
+        try {
+            const myUser = await requestMethodsUser.getMyUser();
+        
+            console.info("Carregando componentes do sistema...");
+            Promise.all([
+                loadComponent("#menuPlaceholder"  , "../components/menuComponent.html"  , { page: "category", user: myUser }),
+                loadComponent("#searchPlaceholder", "../components/searchComponent.html", { page: "category" }),
+                loadComponent("#footerPlaceholder", "../components/footerComponent.html"),
+            ]).then(async () => {
+                await renderCategoryTable(DOM, COLUMNS_TABLE_CATEGORY);
+            });
+        } catch (error) {
+            console.error("Erro ao carregar a consulta de categorias: ", error);
+            if (error.status === 401 || error.status === 403) {
+                await signOut(auth);
+                console.warn("Usuário não autenticado! Redirecionando para a página de login...");
+                window.location.href = "../../../index.html";
+            }
+        }
+    });
+};
+
+init();

@@ -1,34 +1,36 @@
 import {
-    getRequest,
-    postRequest,
-    putRequest,
-    deleteRequest,
+    requestMethods,
 } from "../api.js";
 
 async function getAllCategories() {
-    return await getRequest('/category');
+    const categories = await requestMethods.getRequest('/category');
+    return Array.isArray(categories) ? categories : [];
 };
 
 async function getCategoryById(id) {
-    return await getRequest(`/category/${id}`);
+    return await requestMethods.getRequest(`/category/${id}`);
 };
 
 async function createCategory(data) {
-    return await postRequest("/category", data);
+    return await requestMethods.postRequest("/category", data);
 };
 
 async function updateCategory(id, data) {
-    return await putRequest(`/category/${id}`, data);
+    return await requestMethods.putRequest(`/category/${id}`, data);
 };
 
 async function deleteCategory(id) {
-    return await deleteRequest(`/category/${id}`);
+    return await requestMethods.deleteRequest(`/category/${id}`);
 };
 
-export {
+const requestMethodsCategory = {
     getAllCategories,
     getCategoryById,
     createCategory,
     updateCategory,
     deleteCategory,
+}
+
+export {
+    requestMethodsCategory,
 };

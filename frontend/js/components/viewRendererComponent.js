@@ -1,6 +1,5 @@
 function renderTableDataActions(elementTableRow, record) {
     const elementTableDataActions = document.createElement("td");
-    elementTableDataActions.classList.add("text-center");
 
     const elementEditButton = document.createElement("button");
     elementEditButton.classList.add("btn", "btn-sm", "btn-primary", "me-2");

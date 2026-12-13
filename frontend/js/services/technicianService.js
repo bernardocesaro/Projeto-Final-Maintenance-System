@@ -1,34 +1,36 @@
 import {
-    getRequest,
-    postRequest,
-    putRequest,
-    deleteRequest,
+    requestMethods,
 } from "../api.js";
 
 async function getAllTechnicians() {
-    return await getRequest('/technician');
+    const technicians = await requestMethods.getRequest('/technician');
+    return Array.isArray(technicians) ? technicians : [];
 };
 
 async function getTechnicianById(id) {
-    return await getRequest(`/technician/${id}`);
+    return await requestMethods.getRequest(`/technician/${id}`);
 };
 
 async function createTechnician(data) {
-    return await postRequest("/technician", data);
+    return await requestMethods.postRequest("/technician", data);
 };
 
 async function updateTechnician(id, data) {
-    return await putRequest(`/technician/${id}`, data);
+    return await requestMethods.putRequest(`/technician/${id}`, data);
 };
 
 async function deleteTechnician(id) {
-    return await deleteRequest(`/technician/${id}`);
+    return await requestMethods.deleteRequest(`/technician/${id}`);
 };
 
-export {
+const requestMethodsTechnician = {
     getAllTechnicians,
     getTechnicianById,
     createTechnician,
     updateTechnician,
     deleteTechnician,
+}
+
+export {
+    requestMethodsTechnician,
 };

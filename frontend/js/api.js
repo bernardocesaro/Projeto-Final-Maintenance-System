@@ -5,6 +5,7 @@ import {
 class ApiError extends Error {
     constructor(status, message) {
         super(message);
+        this.name   = "ApiError";
         this.status = status;
     }
 };
@@ -20,7 +21,7 @@ const defaultMessages = {
 
 const API_BASE_URL = "https://projeto-final-maintenance-system.onrender.com";
 
-async function createRequest(endpoint, method, data) {
+async function apiRequest(endpoint, method, data) {
     await auth.authStateReady();
     const currentUser = auth.currentUser;
     if (!currentUser) {
@@ -28,13 +29,18 @@ async function createRequest(endpoint, method, data) {
     }
     const idToken = await currentUser.getIdToken();
 
+    const headers = {
+        Authorization: `Bearer ${idToken}`,
+    };
+
+    if (data !== undefined) {
+        headers["Content-Type"] = "application/json";
+    }
+
     const options = {
         method: method,
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${idToken}`,
-        },
-        body: data ? JSON.stringify(data) : undefined,
+        headers: headers,
+        body: data !== undefined ? JSON.stringify(data) : undefined,
     };
 
     let response;
@@ -63,28 +69,34 @@ async function createRequest(endpoint, method, data) {
         return null;
     }
 
-    return response.json();
+    const payload = await response.json();
+    return payload?.data !== undefined ? payload.data : payload;
 };
 
 async function getRequest(endpoint) {
-    return await createRequest(endpoint, "GET");
+    return await apiRequest(endpoint, "GET");
 };
 
 async function postRequest(endpoint, data) {
-    return await createRequest(endpoint, "POST", data);
+    return await apiRequest(endpoint, "POST", data);
 };
 
 async function putRequest(endpoint, data) {
-    return await createRequest(endpoint, "PUT", data);
+    return await apiRequest(endpoint, "PUT", data);
 };
 
 async function deleteRequest(endpoint) {
-    return await createRequest(endpoint, "DELETE");
+    return await apiRequest(endpoint, "DELETE");
 };
 
-export {
+const requestMethods = {
     getRequest,
     postRequest,
     putRequest,
     deleteRequest,
+}
+
+export {
+    ApiError,
+    requestMethods,
 };

@@ -21,44 +21,51 @@
                      class="col-md-3 col-lg-2 min-vh-100 bg-dark text-white">
                 </div>
 
-                <main class="col-md-9 col-lg-10 p-4">
-                </main>
+                <div class="col-md-9 col-lg-10 d-flex flex-column min-vh-100">
+                    <main class="flex-grow-1 p-4">
+                        <div class="card shadow-sm p-2">
+                            <div class="card-body">
+                                <form id="formServiceOrder">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h4>
+                                            Cadastro de Ordens de Serviço
+                                        </h4>
 
-                <div id="equipmentModal"
-                     class="modal fade"
-                     tabindex="-1"
-                     aria-hidden="false">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">
-                                    Novo Equipamento
-                                </h5>
+                                        <div class="d-flex gap-2">
+                                            <button id="btnCancelFormServiceOrder"
+                                                    class="btn btn-outline-secondary"
+                                                    type="button">
+                                                Limpar
+                                            </button>
+                                            <button id="btnSubmitFormServiceOrder"
+                                                    class="btn btn-primary"
+                                                    type="submit">
+                                                Salvar
+                                            </button>
+                                            <button id="btnDeleteFormServiceOrder"
+                                                    class="btn btn-danger"
+                                                    type="button">
+                                                Excluir
+                                            </button>
+                                        </div>
+                                    </div>
 
-                                <button class="btn-close"
-                                        type="button"
-                                        data-bs-dismiss="modal">
-                                </button>
-                            </div>
+                                    <div id="feedback"
+                                         class="alert d-none"
+                                         role="alert">
+                                    </div>
 
-                            <div class="modal-body">
-                                <input id="equipmentName"
-                                       class="form-control"
-                                       type="text"
-                                       placeholder="Nome do Equipamento">
-                                <button id="btnSaveEquipment"
-                                        class="btn btn-success"
-                                        type="button">
-                                    Salvar
-                                </button>
+                                    <div id="formFieldsServiceOrder">
+                                    </div>
+                                </form>
                             </div>
                         </div>
+                    </main>
+
+                    <div id="footerPlaceholder"
+                         class="w-100">
                     </div>
                 </div>
-            </div>
-
-            <div id="footerPlaceholder"
-                 class="w-100">
             </div>
         </div>
 
@@ -67,7 +74,7 @@
                 crossorigin="anonymous">
         </script>
         <script type="module"
-                src="../../js/components/components.js">
+                src="../../js/views/serviceOrder/formServiceOrderView.js">
         </script>
     </body>
 </html>

@@ -1,15 +1,20 @@
 import {
-    signInWithEmailAndPassword,
     onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signOut,
 } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
 
 import {
     auth,
-} from "../firebase/firebase.js";
+} from "../../firebase/firebase.js";
 
 import {
     loadComponent,
-} from "../components/components.js";
+} from "../../components/components.js";
+
+import {
+    requestMethodsUser,
+} from "../../services/userService.js";
 
 const DOM = {
     formLogin: document.querySelector("#formLogin"),
@@ -32,18 +37,28 @@ const authErrorMessages = {
 
 let isSubmitting = false;
 
+async function validateAndRedirect() {
+    await requestMethodsUser.getMyUser();
+    window.location.href = "pages/dashboard/dashboard.html";
+};
+
 async function init() {
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
         if (user && !isSubmitting) {
-            console.warn("Usuário autenticado! Redirecionando para a dashboard...");
-            window.location.href = "pages/dashboard/dashboard.html";
-            return;
+            console.warn("Autenticando usuário! Redirecionando para a dashboard...");
+            try {
+                await validateAndRedirect();
+                return;
+            } catch (error) {
+                console.error("Sessão inválida no servidor:", error.message);
+                await signOut(auth);
+            }           
         }
     });
 
     console.info("Carregando componentes do sistema...");
     Promise.all([
-        loadComponent("#footerPlaceholder", "pages/components/footerComponent.html")
+        loadComponent("#footerPlaceholder", "pages/components/footerComponent.html"),
     ]);
 };
 
@@ -68,10 +83,15 @@ DOM.formLogin.addEventListener("submit", async (event)=> {
     DOM.feedback.textContent = "Validando acesso...";
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        window.location.href = "pages/dashboard/dashboard.html";
+        await validateAndRedirect();
     } catch (error) {
-        console.error("Falha no login", error.code);
-        DOM.feedback.textContent = getAuthErrorMessage(error, "Não foi possível entrar! Verifique suas credenciais e tente novamente.");
+        if (auth.currentUser) {
+            await signOut(auth);
+        }
+
+        console.error("Falha no login: ", error);
+        const message = error.code ? getAuthErrorMessage(error, "Não foi possível entrar! Verifique suas credenciais e tente novamente.") : error.message;
+        DOM.feedback.textContent = message;
     } finally {
         isSubmitting = false;
         if (DOM.btnSubmitFormLogin) {

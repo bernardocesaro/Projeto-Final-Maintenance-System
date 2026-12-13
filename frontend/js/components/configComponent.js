@@ -1,3 +1,11 @@
+import {
+    signOut,
+} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+import {
+    auth,
+} from "../firebase/firebase.js";
+
 const COMPONENTS = {
     menuComponent: "menuPlaceholder",
     searchComponent: "searchPlaceholder",
@@ -37,9 +45,15 @@ function configMenuComponent(element, data) {
         },
     ];
 
-    const elementUserLink = element.querySelector("#userLink");
+    const userInfoElement = element.querySelector("#userInfo");
+    if (userInfoElement && data.userName) {
+        userInfoElement.textContent = `Olá, ${data.userName}`;
+    }
 
-    if (elementUserLink && data.userRole !== "admin") {
+    const pageLinkUserId  = pageLinks.find(link => link.page === "user")?.id;
+    const elementUserLink = element.querySelector(`#${pageLinkUserId}`);
+
+    if (elementUserLink && data.userRole?.toLowerCase() !== "admin") {
         elementUserLink.classList.add("d-none");
     }
 
@@ -49,6 +63,23 @@ function configMenuComponent(element, data) {
     if (elementPageLink) {
         elementPageLink.classList.add("active");
     }
+
+    const logoutButton = element.querySelector("#logoutButton");
+    if (logoutButton) {
+        logoutButton.addEventListener("click", async () => {
+            logoutButton.disabled = true;
+            console.warn("Usuário saindo do sistema! Redirecionando para a página de login...");
+            try {
+                await signOut(auth);
+                window.location.href = "../../index.html";
+            } catch (error) {
+                console.error("Erro ao sair do sistema:", error);
+            } finally {
+                logoutButton.disabled = false;
+            }
+        });
+    }
+
     console.info("Componente de menu configurado!");
 };
 
@@ -91,9 +122,12 @@ function configSearchComponent(element, data) {
 };
 
 function configComponent(element, data) {
-    if (!element || !data) {
-        console.error("Elemento ou dados não fornecidos!");
+    if (!element) {
+        console.error("Elemento não fornecido!");
         return;
+    }
+    if (!data) {
+        console.warn(`Dados não fornecidos! Id do Elemento: ${element.id}`);
     }
 
     if (element.id === COMPONENTS.menuComponent) {
