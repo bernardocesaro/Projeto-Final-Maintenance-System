@@ -71,3 +71,54 @@ Projeto-Final-Maintenance-System/
 │   └── index.html         # Página inicial / Login
 │
 └── README.md
+```
+
+---
+
+## Instruções de Execução Local
+
+### Pré-requisitos
+* **Node.js** (v20 ou superior) e **npm**
+* Conta e banco **PostgreSQL** configurados no **Supabase**
+* Projeto configurado no **Firebase** (Authentication e Hosting)
+
+### 1. Clonar o repositório
+```bash
+git clone [https://github.com/bernardocesaro/Projeto-Final-Maintenance-System.git](https://github.com/bernardocesaro/Projeto-Final-Maintenance-System.git)
+cd Projeto-Final-Maintenance-System
+```
+
+### 2. Configurar e iniciar o Back-end
+```bash
+cd backend
+npm install
+```
+
+Crie um arquivo `.env` na raiz da pasta `backend/` com as seguintes variáveis de ambiente:
+```env
+DATABASE_URL="postgresql://usuario:senha@host:6543/postgres?pgbouncer=true"
+DIRECT_URL="postgresql://usuario:senha@host:5432/postgres"
+FIREBASE_SERVICE_ACCOUNT='{"type":"service_account", ...}'
+```
+
+Gere o cliente do Prisma, aplique as migrations e inicie o servidor em modo de desenvolvimento:
+```bash
+npx prisma generate
+npx prisma migrate deploy
+npm run dev
+```
+*O servidor será iniciado localmente (padrão `http://localhost:3000`). Para produção, utilize `npm start`.*
+
+### 3. Executar o Front-end
+1. Verifique se `frontend/js/api.js` está apontando para o endereço da sua API local (`http://localhost:3000`) ou para a API publicada no Render (`https://projeto-final-maintenance-system.onrender.com`).
+2. Abra a pasta `frontend/` com uma extensão de servidor local (como o **Live Server** no VS Code) ou via Firebase CLI:
+```bash
+cd frontend
+firebase serve
+```
+
+---
+
+## Autor
+
+* **Bernardo Cesaro** — [GitHub](https://github.com/bernardocesaro)
