@@ -1,22 +1,23 @@
 # Sistema Web de Controle de Manutenção de Equipamentos
 
-Sistema web interno desenvolvido para informatizar e centralizar o controle de ativos e manutenções de uma empresa, substituindo planilhas eletrônicas e registros manuais por uma plataforma estruturada com indicadores, histórico de serviços e controle de acesso.
+Sistema web interno desenvolvido para informatizar e centralizar o controle de ativos e manutenções de uma empresa, substituindo planilhas eletrônicas e registros manuais por uma plataforma estruturada com indicadores em tempo real, histórico de serviços e controle de acesso por perfil.
 
 ## Links da Aplicação
 
+* **Repositório GitHub:** [https://github.com/bernardocesaro/Projeto-Final-Maintenance-System](https://github.com/bernardocesaro/Projeto-Final-Maintenance-System)
 * **Front-end (Firebase Hosting):** [https://proj-final-maintenance-system.web.app](https://proj-final-maintenance-system.web.app)
-* **API Back-end (Render):** [https://seu-backend.onrender.com](https://seu-backend.onrender.com)
+* **API Back-end (Render):** [https://projeto-final-maintenance-system.onrender.com](https://projeto-final-maintenance-system.onrender.com)
 
 ---
 
 ## Funcionalidades
 
-* **Autenticação e Controle de Acesso:** Login com e-mail e senha via Firebase Authentication, proteção de rotas e perfis de acesso distintos (**Administrador** e **Técnico**).
-* **Dashboard Gerencial:** Indicadores em tempo real de equipamentos ativos, equipamentos em manutenção e manutenções preventivas.
-* **Gerenciamento de Equipamentos:** Cadastro, edição, exclusão, listagem, pesquisa e upload de fotos via Supabase Storage.
-* **Gerenciamento de Categorias e Locais:** CRUD completo com preenchimento automático de endereço via integração com a API **ViaCEP**.
-* **Gerenciamento de Técnicos:** Cadastro e controle de especialistas responsáveis pelos atendimentos.
-* **Ordens de Serviço e Histórico:** Abertura, atualização de status, conclusão de manutenções e consulta do histórico por equipamento.
+* **Autenticação e Controle de Permissões:** Login com e-mail e senha via Firebase Authentication, proteção de rotas e controle de acesso diferenciado para perfis de **Administrador** e **Técnico**.
+* **Dashboard Gerencial:** Indicadores dinâmicos obtidos diretamente do banco de dados (equipamentos ativos, equipamentos em manutenção e manutenções preventivas).
+* **Gerenciamento de Equipamentos:** Cadastro, edição, exclusão, listagem, pesquisa e upload de imagens armazenadas no Supabase Storage.
+* **Gerenciamento de Categorias e Locais:** CRUD completo com preenchimento automático de endereço a partir do CEP utilizando a API **ViaCEP**.
+* **Gerenciamento de Técnicos e Usuários:** Cadastro e manutenção de técnicos especializados e gerenciamento de usuários do sistema.
+* **Ordens de Serviço e Histórico:** Abertura, atualização de status, conclusão de manutenções e consulta ao histórico completo de serviços por equipamento.
 
 ---
 
@@ -29,9 +30,10 @@ Sistema web interno desenvolvido para informatizar e centralizar o controle de a
 * API ViaCEP
 
 **Back-end & Banco de Dados**
-* Node.js e Express
+* Node.js e Express (v5)
 * PostgreSQL (Supabase)
 * Prisma ORM
+* Firebase Admin SDK
 * Supabase Storage
 * Render (Deploy da API)
 
@@ -40,21 +42,32 @@ Sistema web interno desenvolvido para informatizar e centralizar o controle de a
 ## Estrutura do Projeto
 
 ```text
-├── frontend/
-│   ├── css/           # Estilização customizada
-│   ├── js/            # Lógica de negócio, serviços de API e renderização de views
-│   ├── images/        # Recursos visuais estáticos
-│   ├── pages/         # Páginas HTML dos módulos (formulários e listagens)
-│   └── index.html     # Tela inicial / Dashboard
+Projeto-Final-Maintenance-System/
 │
 ├── backend/
-│   ├── controllers/   # Controle das requisições e respostas HTTP
-│   ├── routes/        # Definição das rotas da API REST
-│   ├── services/      # Regras de negócio e comunicação com o banco
-│   ├── models/        # Modelos e validações de dados
-│   ├── prisma/        # Schema do banco de dados e migrations
-│   ├── middleware/    # Autenticação, permissões e tratamento de erros
-│   └── app.js         # Configuração principal do servidor Express
+│   ├── prisma/            # Schema do banco de dados e migrations
+│   ├── src/
+│   │   ├── config/        # Configurações de serviços externos (Firebase Admin, Supabase)
+│   │   ├── controllers/   # Controle das requisições e respostas HTTP
+│   │   ├── database/      # Instância e conexão do Prisma Client
+│   │   ├── middleware/    # Autenticação, validação de permissões e tratamento de erros
+│   │   ├── models/        # Modelos e regras de validação de dados
+│   │   ├── routes/        # Definição das rotas da API REST
+│   │   └── services/      # Regras de negócio e operações no banco de dados
+│   ├── app.js             # Configuração principal do Express e middlewares
+│   ├── server.js          # Inicialização do servidor HTTP
+│   └── package.json       # Dependências e scripts do back-end
 │
-├── docs/              # Documentação complementar (coleções Postman, diagramas)
+├── frontend/
+│   ├── css/               # Estilização customizada
+│   ├── images/            # Recursos visuais estáticos
+│   ├── js/
+│   │   ├── components/    # Componentes reutilizáveis de interface (navbar, modais, etc.)
+│   │   ├── firebase/      # Inicialização e controle de autenticação no cliente
+│   │   ├── services/      # Comunicação HTTP com a API REST
+│   │   ├── views/         # Manipulação do DOM e lógica das telas
+│   │   └── api.js         # Configuração base das requisições para o back-end
+│   ├── pages/             # Páginas HTML dos módulos (category, dashboard, equipment, location, serviceOrder, technician, user)
+│   └── index.html         # Página inicial / Login
+│
 └── README.md
