@@ -52,8 +52,8 @@ const FIELDS_TABLE_USER = [
         id: "inputRoleFormUser",
         tag: "select",
         options: {
-            admin: "Administrador",
-            operator: "Operador",
+            Admin: "Administrador",
+            Operator: "Operador",
         },
         required: true,
         label: "Tipo",
@@ -63,9 +63,9 @@ const FIELDS_TABLE_USER = [
         id: "inputStatusFormUser",
         tag: "select",
         options: {
-            active: "Ativo",
-            inactive: "Inativo",
-            blocked: "Bloqueado",
+            Active: "Ativo",
+            Inactive: "Inativo",
+            Blocked: "Bloqueado",
         },
         required: true,
         label: "Status",

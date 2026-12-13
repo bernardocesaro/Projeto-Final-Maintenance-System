@@ -25,16 +25,25 @@ function renderForm(formElement, fields) {
             elementFieldControl = document.createElement("select");
             elementFieldControl.classList.add("form-select");
 
-            field.options.forEach(option => {
-                const elementOption       = document.createElement("option");
-                elementOption.value       = option.value;
-                elementOption.textContent = option.text;
-                elementFieldControl.appendChild(elementOption);
-            });
+            if (Array.isArray(field.options)) {
+                field.options.forEach(option => {
+                    const elementOption       = document.createElement("option");
+                    elementOption.value       = option.value;
+                    elementOption.textContent = option.text;
+                    elementFieldControl.appendChild(elementOption);
+                });
+            } else {
+                Object.entries(field.options || {}).forEach(([value, text]) => {
+                    const elementOption       = document.createElement("option");
+                    elementOption.value       = value;
+                    elementOption.textContent = text;
+                    elementFieldControl.appendChild(elementOption);
+                });
+            }
         } else if (field.tag === "textarea") {
             elementFieldControl = document.createElement("textarea");
             elementFieldControl.classList.add("form-control");
-            elementFieldControl.rows        = field.rows        || 3;
+            elementFieldControl.rows        = field.row        || 3;
             elementFieldControl.placeholder = field.placeholder || "";
         } else if (field.tag === "input") {
             elementFieldControl = document.createElement("input");
