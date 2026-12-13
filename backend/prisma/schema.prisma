@@ -37,9 +37,10 @@ enum StatusUser {
 // ==============================
 
 enum StatusEquipment {
-  Active        @map("active")
-  InMaintenance @map("in_maintenance")
-  Inactive      @map("inactive")
+  Active      @map("active")
+  Preventive  @map("preventive")
+  Maintenance @map("maintenance")
+  Inactive    @map("inactive")
 }
 
 // ==============================
